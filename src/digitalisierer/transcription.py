@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ._directory import fresh_listdir
+
 import ctypes
 from dataclasses import dataclass
 import errno
@@ -286,7 +288,7 @@ def _cleanup_private_staging(
     try:
         if _identity_from_stat(os.fstat(directory_fd)) != directory_identity:
             return
-        names = set(os.listdir(directory_fd))
+        names = set(fresh_listdir(directory_fd))
     except OSError:
         return
 
@@ -376,7 +378,7 @@ def _verify_bound_artifacts(
 
     expected_names = set(published)
     try:
-        actual_names = set(os.listdir(directory_fd))
+        actual_names = set(fresh_listdir(directory_fd))
     except OSError as exc:
         raise TranscriptionWorkflowError(
             "output directory changed during publication"

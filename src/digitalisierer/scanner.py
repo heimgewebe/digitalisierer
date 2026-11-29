@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ._directory import fresh_listdir
+
 from contextlib import contextmanager
 import ctypes
 from dataclasses import dataclass
@@ -4679,7 +4681,7 @@ def _cleanup_scanner_export_staging(
             ):
                 return
 
-        names = set(os.listdir(directory_fd))
+        names = set(fresh_listdir(directory_fd))
     except OSError:
         return
 
@@ -4709,7 +4711,7 @@ def _reclaim_interrupted_scanner_export_staging(exports: Path) -> None:
         ) from exc
     try:
         try:
-            names = os.listdir(exports_fd)
+            names = fresh_listdir(exports_fd)
         except OSError as exc:
             raise ScannerWorkflowError(
                 "scanner exports directory cannot be inspected safely"
@@ -4755,7 +4757,7 @@ def _reclaim_interrupted_scanner_export_staging(exports: Path) -> None:
                 ):
                     continue
                 try:
-                    child_names = set(os.listdir(directory_fd))
+                    child_names = set(fresh_listdir(directory_fd))
                 except OSError:
                     continue
                 if not all(
